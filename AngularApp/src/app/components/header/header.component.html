@@ -1,0 +1,42 @@
+<nav class="navbar navbar-expand-lg ems-navbar">
+  <div class="container-fluid">
+
+    <!-- Brand / Logo -->
+    <a class="navbar-brand ems-brand" routerLink="/home">
+      UpGrad <span class="ems-brand-sub">EMS</span>
+    </a>
+
+    <!-- Mobile toggle button -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#headerNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="headerNav">
+
+      <!-- Right side: user info and logout -->
+      <ul class="navbar-nav ms-auto align-items-center">
+
+        <ng-container *ngIf="!userService.isLoggedIn()">
+          <li class="nav-item">
+            <a class="nav-link ems-nav-link" routerLink="/login">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link ems-nav-link" routerLink="/register">Register</a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="userService.isLoggedIn()">
+          <li class="nav-item me-2">
+            <span class="ems-user-badge">
+              {{ userService.getUserName() }} &nbsp;|&nbsp; {{ userService.getRole() }}
+            </span>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+          </li>
+        </ng-container>
+
+      </ul>
+    </div>
+  </div>
+</nav>

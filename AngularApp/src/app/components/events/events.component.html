@@ -1,0 +1,223 @@
+<div class="container-fluid mt-3 px-4">
+
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button type="button" class="btn-close float-end" (click)="errorMessage=''"></button>
+  </div>
+
+  <!-- Page heading row -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">
+      <span *ngIf="userService.getRole() === 'Admin'">Manage Events</span>
+      <span *ngIf="userService.getRole() !== 'Admin'">Upcoming Events</span>
+    </h3>
+    <button class="btn btn-primary" *ngIf="userService.getRole() === 'Admin'" (click)="openAddForm()">
+      + Add Event
+    </button>
+  </div>
+
+  <!-- ===== SEARCH AND SORT BAR ===== -->
+  <div class="card mb-3 shadow-sm">
+    <div class="card-body py-2">
+      <div class="row g-2 align-items-end">
+
+        <!-- Search by Title -->
+        <div class="col-md-3">
+          <label class="form-label mb-1" style="font-size:12px;">Search by Title</label>
+          <input type="text" class="form-control form-control-sm"
+                 [(ngModel)]="searchTitle" (input)="applyFilters()"
+                 placeholder="Event name..." />
+        </div>
+
+        <!-- Search by Description -->
+        <div class="col-md-3">
+          <label class="form-label mb-1" style="font-size:12px;">Search by Description</label>
+          <input type="text" class="form-control form-control-sm"
+                 [(ngModel)]="searchDescription" (input)="applyFilters()"
+                 placeholder="Description keyword..." />
+        </div>
+
+        <!-- Search by Date -->
+        <div class="col-md-2">
+          <label class="form-label mb-1" style="font-size:12px;">Search by Date</label>
+          <input type="date" class="form-control form-control-sm"
+                 [(ngModel)]="searchDate" (input)="applyFilters()" />
+        </div>
+
+        <!-- Sort By -->
+        <div class="col-md-2">
+          <label class="form-label mb-1" style="font-size:12px;">Sort By</label>
+          <select class="form-select form-select-sm" [(ngModel)]="sortBy" (change)="onSortChange()">
+            <option value="eventName">Event Name</option>
+            <option value="eventDate">Event Date</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+
+        <!-- Sort Order -->
+        <div class="col-md-1">
+          <label class="form-label mb-1" style="font-size:12px;">Order</label>
+          <select class="form-select form-select-sm" [(ngModel)]="sortOrder" (change)="onSortChange()">
+            <option value="asc">A → Z</option>
+            <option value="desc">Z → A</option>
+          </select>
+        </div>
+
+        <!-- Clear Button -->
+        <div class="col-md-1">
+          <button class="btn btn-outline-secondary btn-sm w-100 mt-3" (click)="clearSearch()">
+            Clear
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Search result count -->
+      <div class="mt-1">
+        <small class="text-muted">Showing {{ filteredEvents.length }} of {{ allEvents.length }} events</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD / EDIT FORM ===== -->
+  <div class="card mb-4 shadow-sm" *ngIf="showForm">
+    <div class="card-header text-white" style="background-color: #2a6496;">
+      <strong>{{ isEditing ? 'Edit Event' : 'Add New Event' }}</strong>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="saveEvent()">
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Event Name</label>
+            <input type="text" class="form-control"
+                   [(ngModel)]="formData.eventName" name="eventName" required />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Category</label>
+            <select class="form-select" [(ngModel)]="formData.categoryId" name="categoryId" required>
+              <option value="">-- Select Category --</option>
+              <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.categoryName }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Event Date</label>
+            <input type="date" class="form-control"
+                   [(ngModel)]="formData.eventDate" name="eventDate" required />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" [(ngModel)]="formData.status" name="status">
+              <option value="Active">Active</option>
+              <option value="In-Active">In-Active</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" [(ngModel)]="formData.description"
+                    name="description" rows="2"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary me-2">Save</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN TABLE VIEW ===== -->
+  <div *ngIf="userService.getRole() === 'Admin'">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Event Name</th>
+          <th>Category</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let event of pagedEvents; let i = index">
+          <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+          <td>{{ event.eventName }}</td>
+          <td>{{ event.eventCategory }}</td>
+          <td>{{ event.eventDate | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            <span [class]="event.status === 'Active' ? 'badge-active' : 'badge-inactive'">
+              {{ event.status }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditForm(event)">Edit</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteEvent(event.eventId)">Delete</button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredEvents.length === 0">
+          <td colspan="6" class="text-center text-muted py-3">No events found matching your search.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== PARTICIPANT CARD VIEW ===== -->
+  <div *ngIf="userService.getRole() !== 'Admin'" class="row">
+    <div class="col-md-4 mb-3" *ngFor="let event of pagedEvents">
+      <div class="card h-100 shadow-sm">
+        <div class="card-header text-white" style="background-color: #2a6496;">
+          <strong>{{ event.eventName }}</strong>
+        </div>
+        <div class="card-body">
+          <p class="card-text mb-1"><strong>Category:</strong> {{ event.eventCategory }}</p>
+          <p class="card-text mb-1"><strong>Date:</strong> {{ event.eventDate | date: 'dd/MM/yyyy' }}</p>
+          <p class="card-text text-muted small">{{ event.description }}</p>
+          <span [class]="event.status === 'Active' ? 'badge-active' : 'badge-inactive'">
+            {{ event.status }}
+          </span>
+        </div>
+        <div class="card-footer" *ngIf="userService.isLoggedIn() && userService.getRole() === 'Participant'">
+          <button class="btn btn-primary btn-sm w-100"
+                  *ngIf="!isRegistered(event.eventId)"
+                  (click)="registerForEvent(event.eventId)">
+            Register
+          </button>
+          <span class="text-success fw-bold" *ngIf="isRegistered(event.eventId)">
+            ✔ Registered
+          </span>
+        </div>
+        <div class="card-footer" *ngIf="!userService.isLoggedIn()">
+          <a routerLink="/login" class="btn btn-outline-primary btn-sm w-100">Login to Register</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 text-center text-muted mt-2" *ngIf="filteredEvents.length === 0">
+      No events found matching your search.
+    </div>
+  </div>
+
+  <!-- ===== PAGINATION ===== -->
+  <div class="d-flex justify-content-center align-items-center gap-2 mt-3 mb-4"
+       *ngIf="filteredEvents.length > pageSize">
+    <button class="btn btn-outline-primary btn-sm"
+            (click)="prevPage()" [disabled]="currentPage === 1">
+      Previous
+    </button>
+    <span class="text-muted" style="font-size:13px;">
+      Page {{ currentPage }} of {{ totalPages }}
+    </span>
+    <button class="btn btn-outline-primary btn-sm"
+            (click)="nextPage()" [disabled]="currentPage === totalPages">
+      Next
+    </button>
+  </div>
+
+</div>

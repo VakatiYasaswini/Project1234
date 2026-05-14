@@ -1,0 +1,46 @@
+.ems-sidebar {
+  background-color: #f0f4f8;
+  border-right: 2px solid #d0e0ed;
+  min-height: calc(100vh - 120px);
+  padding: 20px 0;
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.ems-menu-label {
+  color: #2a6496;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 0 16px;
+  margin-bottom: 8px;
+}
+
+.ems-menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px 0;
+}
+
+.ems-menu-list li a {
+  display: block;
+  padding: 10px 20px;
+  color: #3d3d3d;
+  text-decoration: none;
+  font-size: 14px;
+  border-left: 3px solid transparent;
+}
+
+.ems-menu-list li a:hover {
+  background-color: #ddeeff;
+  color: #2a6496;
+  border-left-color: #2a6496;
+}
+
+.ems-menu-list li a.active {
+  background-color: #cce0f5;
+  color: #1e4d73;
+  border-left-color: #1e4d73;
+  font-weight: 500;
+}

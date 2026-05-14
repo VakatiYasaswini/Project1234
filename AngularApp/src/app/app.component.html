@@ -1,0 +1,18 @@
+<!-- Header is always visible at the top -->
+<app-header></app-header>
+
+<!-- Main layout: sidebar menu + page content side by side -->
+<div class="ems-layout">
+
+  <!-- Sidebar menu (only shows when logged in, handled inside menu component) -->
+  <app-menu></app-menu>
+
+  <!-- Page content area -->
+  <div class="ems-content">
+    <router-outlet></router-outlet>
+  </div>
+
+</div>
+
+<!-- Footer is always visible at the bottom -->
+<app-footer></app-footer>

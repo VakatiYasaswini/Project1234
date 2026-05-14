@@ -1,0 +1,111 @@
+<div class="container-fluid mt-3 px-4">
+  <h3 class="page-title">Manage Sessions</h3>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button type="button" class="btn-close float-end" (click)="errorMessage=''"></button>
+  </div>
+
+  <!-- Select Event -->
+  <div class="card mb-3 shadow-sm">
+    <div class="card-body">
+      <label class="form-label fw-bold">Select Event to view its sessions</label>
+      <select class="form-select" [(ngModel)]="selectedEventId" (change)="onEventChange()">
+        <option value="">-- Select an Event --</option>
+        <option *ngFor="let event of events" [value]="event.eventId">{{ event.eventName }}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3" *ngIf="selectedEventId">
+    <button class="btn btn-primary" (click)="openAddForm()">+ Add Session</button>
+  </div>
+
+  <!-- Add Session Form -->
+  <div class="card mb-4 shadow-sm" *ngIf="showForm">
+    <div class="card-header text-white" style="background-color: #2a6496;">
+      <strong>Add New Session</strong>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="addSession()">
+        <div class="mb-3">
+          <label class="form-label">Session Title</label>
+          <input type="text" class="form-control" [(ngModel)]="sessionTitle" name="sessionTitle" required />
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Start Date & Time</label>
+            <input type="datetime-local" class="form-control" [(ngModel)]="sessionStart" name="sessionStart" required />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">End Date & Time</label>
+            <input type="datetime-local" class="form-control" [(ngModel)]="sessionEnd" name="sessionEnd" required />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Session URL (optional)</label>
+          <input type="url" class="form-control" [(ngModel)]="sessionUrl" name="sessionUrl" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" [(ngModel)]="description" name="description" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary me-2">Save Session</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Assign Speaker Form -->
+  <div class="card mb-4 shadow-sm" *ngIf="showAssignForm">
+    <div class="card-header text-white" style="background-color: #2a6496;">
+      <strong>Assign Speaker to Session</strong>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label">Select Speaker</label>
+        <select class="form-select" [(ngModel)]="assignSpeakerId">
+          <option value="">-- Select Speaker --</option>
+          <option *ngFor="let sp of speakers" [value]="sp.speakerId">{{ sp.speakerName }}</option>
+        </select>
+      </div>
+      <button class="btn btn-primary me-2" (click)="assignSpeaker()">Assign</button>
+      <button class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Sessions Table -->
+  <div *ngIf="selectedEventId">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Session Title</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Speaker</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let session of sessions; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ session.sessionTitle }}</td>
+          <td>{{ session.sessionStart | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ session.sessionEnd | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ session.speakerName || 'Not Assigned' }}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" (click)="openAssignForm(session.sessionId)">
+              Assign Speaker
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="sessions.length === 0">
+          <td colspan="6" class="text-center text-muted py-3">No sessions for this event.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

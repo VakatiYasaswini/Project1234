@@ -1,0 +1,53 @@
+<div class="container-fluid mt-3 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">Manage Speakers</h3>
+    <button class="btn btn-primary" (click)="openAddForm()">+ Add Speaker</button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button type="button" class="btn-close float-end" (click)="errorMessage=''"></button>
+  </div>
+
+  <!-- Add Speaker Form -->
+  <div class="card mb-4 shadow-sm" *ngIf="showForm">
+    <div class="card-header text-white" style="background-color: #2a6496;">
+      <strong>Add New Speaker</strong>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="addSpeaker()">
+        <div class="mb-3">
+          <label class="form-label">Speaker Name</label>
+          <input type="text" class="form-control" [(ngModel)]="speakerName" name="speakerName" required />
+        </div>
+        <button type="submit" class="btn btn-primary me-2">Save</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Speakers Table -->
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Speaker Name</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let speaker of speakers; let i = index">
+        <td>{{ i + 1 }}</td>
+        <td>{{ speaker.speakerName }}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-danger" (click)="deleteSpeaker(speaker.speakerId)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="speakers.length === 0">
+        <td colspan="3" class="text-center text-muted py-3">No speakers found.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</div>

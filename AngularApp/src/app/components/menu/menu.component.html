@@ -1,0 +1,36 @@
+<!-- Menu is only shown when user is logged in -->
+<div class="ems-sidebar" *ngIf="userService.isLoggedIn()">
+
+  <!-- Admin Menu -->
+  <ng-container *ngIf="userService.getRole() === 'Admin'">
+    <p class="ems-menu-label">Admin Menu</p>
+    <ul class="ems-menu-list">
+      <li>
+        <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      </li>
+      <li>
+        <a routerLink="/admin/events" routerLinkActive="active">Manage Events</a>
+      </li>
+      <li>
+        <a routerLink="/admin/sessions" routerLinkActive="active">Manage Sessions</a>
+      </li>
+      <li>
+        <a routerLink="/admin/speakers" routerLinkActive="active">Manage Speakers</a>
+      </li>
+    </ul>
+  </ng-container>
+
+  <!-- Participant Menu -->
+  <ng-container *ngIf="userService.getRole() === 'Participant'">
+    <p class="ems-menu-label">My Menu</p>
+    <ul class="ems-menu-list">
+      <li>
+        <a routerLink="/home" routerLinkActive="active">Browse Events</a>
+      </li>
+      <li>
+        <a routerLink="/participant/events" routerLinkActive="active">My Registered Events</a>
+      </li>
+    </ul>
+  </ng-container>
+
+</div>
